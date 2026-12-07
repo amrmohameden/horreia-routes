@@ -74,10 +74,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;margin:18px 0}
 
     <div class="f">
       <label>Customer_Code <i>*</i></label>
-      <div class="row">
-        <input id="code" inputmode="text" autocapitalize="characters" placeholder="مثال: MKRT944" required>
-        <button type="button" class="btn sec" id="find">بحث</button>
-      </div>
+      <input id="code" inputmode="text" autocapitalize="characters" placeholder="مثال: MKRT944" required>
       <div class="msg" id="codeMsg"></div>
       <div class="cust" id="cust"></div>
     </div>
@@ -160,7 +157,7 @@ async function lookup(){
   const code=$('code').value.trim();verified=null;$('cust').style.display='none';$('codeMsg').style.display='none';
   if(!code)return;
   if(!apiReady()||!navigator.onLine){$('codeMsg').style.display='block';$('codeMsg').style.color='#b45309';$('codeMsg').textContent='مفيش اتصال — الكود هيتراجع وقت الرفع.';return}
-  $('find').disabled=true;$('find').textContent='…';
+  $('codeMsg').style.display='block';$('codeMsg').style.color='#64748b';$('codeMsg').textContent='جاري التأكد من الكود…';
   try{
     const r=await (await fetch(API_URL+'?action=lookup&code='+encodeURIComponent(code))).json();
     if(r.ok&&r.found){verified=true;const c=r.customer;if(!$('repCode').value.trim()&&c.salesCode){$('repCode').value=c.salesCode}
@@ -169,10 +166,10 @@ async function lookup(){
     }else if(r.ok){verified=false;$('codeMsg').style.display='block';$('codeMsg').style.color='#e11d48';$('codeMsg').textContent='الكود ده مش موجود في قاعدة العملاء.'}
     else throw 0;
   }catch(e){$('codeMsg').style.display='block';$('codeMsg').style.color='#b45309';$('codeMsg').textContent='تعذّر البحث دلوقتي — الكود هيتراجع وقت الرفع.'}
-  $('find').disabled=false;$('find').textContent='بحث';
+  if(verified===true)$('codeMsg').style.display='none';
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-$('find').onclick=lookup;$('code').onchange=lookup;
+$('code').onchange=lookup;$('code').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('code').blur()}};
 
 /* ====== الصورة (كاميرا مباشرة فقط) ====== */
 let photoB64='';
